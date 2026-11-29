@@ -1,5 +1,8 @@
 package com.lil.safetagv2reviewservice.service;
 
+import feign.FeignException;
+import feign.Request;
+import feign.Response;
 import com.lil.safetagv2reviewservice.client.RppsClient;
 import com.lil.safetagv2reviewservice.domain.ReviewStatus;
 import com.lil.safetagv2reviewservice.domain.TagCategory;
@@ -17,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -96,6 +100,57 @@ class ReviewServiceTest {
         assertNotNull(result);
         assertEquals(expectedResponse, result);
         verify(reviewRepository).save(review);
+    }
+
+    @Test
+    void createReview_ShouldReturnNotFound_WhenPractitionerDoesNotExist() {
+        UUID userId = UUID.randomUUID();
+        String rppsId = "12345678910";
+        ReviewCreateDTO dto = new ReviewCreateDTO(
+                rppsId,
+                userId,
+                List.of(),
+                "Un commentaire tout à fait correct",
+                true,
+                List.of(),
+                List.of()
+        );
+        Review review = new Review();
+        review.setRppsId(rppsId);
+
+        when(reviewMapper.toEntity(dto)).thenReturn(review);
+        when(reviewRepository.existsByUserIdAndRppsId(userId, rppsId)).thenReturn(false);
+        when(rppsClient.getPractitionerByRpps(rppsId))
+                .thenThrow(practitionerNotFoundException());
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> reviewService.createReview(dto, userId)
+        );
+
+        assertEquals("Le praticien RPPS " + rppsId + " est introuvable.", exception.getMessage());
+        verify(reviewRepository, never()).save(any(Review.class));
+    }
+
+    private FeignException.NotFound practitionerNotFoundException() {
+        Request request = Request.create(
+                Request.HttpMethod.GET,
+                "http://rpps-service/api/v1/practitioners/12345678910",
+                Map.of(),
+                null,
+                StandardCharsets.UTF_8,
+                null
+        );
+        Response response = Response.builder()
+                .status(404)
+                .reason("Not Found")
+                .request(request)
+                .headers(Map.of())
+                .build();
+        return (FeignException.NotFound) FeignException.errorStatus(
+                "RppsClient#getPractitionerByRpps",
+                response
+        );
     }
 
     @Test

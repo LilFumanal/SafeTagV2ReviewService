@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -63,12 +64,45 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
         Map<String, Object> body = new HashMap<>();
+        String fieldPath = getFieldPath(ex);
         body.put("error", "Requête invalide");
-        body.put("message", "Format de données invalide.");
+        body.put(
+                "message",
+                fieldPath == null
+                        ? "Format de données invalide."
+                        : "Format invalide pour le champ " + fieldPath + "."
+        );
+        if (fieldPath != null) {
+            body.put("field", fieldPath);
+        }
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    private String getFieldPath(Throwable exception) {
+        Throwable cause = exception;
+        while (cause != null) {
+            if (cause instanceof JacksonException mappingException) {
+                StringBuilder path = new StringBuilder();
+                for (JacksonException.Reference reference : mappingException.getPath()) {
+                    if (reference.getPropertyName() != null) {
+                        if (!path.isEmpty()) {
+                            path.append('.');
+                        }
+                        path.append(reference.getPropertyName());
+                    } else if (reference.getIndex() >= 0) {
+                        path.append('[').append(reference.getIndex()).append(']');
+                    }
+                }
+                if (!path.isEmpty()) {
+                    return path.toString();
+                }
+            }
+            cause = cause.getCause();
+        }
+        return null;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

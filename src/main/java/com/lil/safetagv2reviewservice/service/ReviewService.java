@@ -60,7 +60,9 @@ public class ReviewService {
         try {
             rppsClient.getPractitionerByRpps(review.getRppsId());
         } catch (FeignException.NotFound e) {
-            throw new IllegalArgumentException("Le praticien RPPS " + review.getRppsId() + " est introuvable.");
+            throw new ResourceNotFoundException(
+                    "Le praticien RPPS " + review.getRppsId() + " est introuvable."
+            );
         }
 
         if (!userClient.userExists(userId)) {

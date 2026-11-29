@@ -26,4 +26,4 @@ spring:
 services:
   moderationService: ${MODERATION_SERVICE_URL:http://localhost:8083}/api/v1/moderation
   userService: ${USER_SERVICE_URL:http://localhost:8084}/api/v1/users
-  rppsService: ${RPPS_SERVICE_URL:http://localhost:8081}/api/v1/practitioners
+  rppsService: ${RPPS_SERVICE_URL:http://localhost:8081}/api/v1/rpps

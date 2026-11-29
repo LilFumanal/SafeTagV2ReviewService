@@ -147,7 +147,10 @@ class ReviewControllerTest {
                         .header("X-User-Id", USER_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidEnumJson))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.field").value("pathologies[0]"))
+                .andExpect(jsonPath("$.message")
+                        .value("Format invalide pour le champ pathologies[0]."));
     }
 
     @Test
