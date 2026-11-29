@@ -10,6 +10,7 @@ import com.lil.safetagv2reviewservice.domain.TagVote;
 import com.lil.safetagv2reviewservice.entity.Review;
 import com.lil.safetagv2reviewservice.entity.ReviewTag;
 import com.lil.safetagv2reviewservice.exception.ResourceNotFoundException;
+import com.lil.safetagv2reviewservice.models.PublicReviewResponseDTO;
 import com.lil.safetagv2reviewservice.models.ReviewCreateDTO;
 import com.lil.safetagv2reviewservice.models.ReviewResponseDTO;
 import com.lil.safetagv2reviewservice.repository.ReviewRepository;
@@ -19,6 +20,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -180,6 +184,40 @@ class ReviewServiceTest {
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> reviewService.getReviewById(reviewId));
         verify(reviewRepository, times(1)).findById(reviewId);
+    }
+
+    @Test
+    void getPublicReviewsByRppsId_ShouldReturnApprovedReviewsWithoutUserDetails() {
+        String rppsId = "12345678910";
+        ReviewResponseDTO review = new ReviewResponseDTO(
+                UUID.randomUUID(),
+                rppsId,
+                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
+                "Un commentaire approuvé",
+                false,
+                List.of(),
+                List.of(),
+                LocalDateTime.now(),
+                ReviewStatus.APPROVED
+        );
+        when(reviewRepository.findByRppsIdAndStatus(
+                eq(rppsId),
+                eq(ReviewStatus.APPROVED),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(List.of(review), PageRequest.of(0, 10), 1));
+
+        var result = reviewService.getPublicReviewsByRppsId(rppsId, 0, 10);
+
+        assertEquals(1, result.getTotalElements());
+        PublicReviewResponseDTO publicReview = result.getContent().get(0);
+        assertEquals(review.id(), publicReview.id());
+        assertEquals(review.comment(), publicReview.comment());
+        verify(reviewRepository).findByRppsIdAndStatus(
+                eq(rppsId),
+                eq(ReviewStatus.APPROVED),
+                any(Pageable.class)
+        );
     }
 
     @Test

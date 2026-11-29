@@ -3,6 +3,7 @@ package com.lil.safetagv2reviewservice.controller;
 import com.lil.safetagv2reviewservice.domain.TagCategory;
 import com.lil.safetagv2reviewservice.entity.Review;
 import com.lil.safetagv2reviewservice.models.ReviewCreateDTO;
+import com.lil.safetagv2reviewservice.models.PublicReviewResponseDTO;
 import com.lil.safetagv2reviewservice.models.ReviewResponseDTO;
 import com.lil.safetagv2reviewservice.models.UpdateReviewRequest;
 import com.lil.safetagv2reviewservice.service.ReviewService;
@@ -47,6 +48,16 @@ public class ReviewController {
             @RequestParam(defaultValue = "10") int size) {
 
         Page<ReviewResponseDTO> reviews = reviewService.getReviewsByRppsId(rppsId, page, size);
+        return ResponseEntity.ok(reviews);
+    }
+
+    @GetMapping("/public/practitioner/{rppsId}")
+    public ResponseEntity<Page<PublicReviewResponseDTO>> getPublicReviewsByPractitioner(
+            @PathVariable @Pattern(regexp = "^\\d{11}$", message = "Le numéro RPPS doit contenir exactement 11 chiffres") String rppsId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Page<PublicReviewResponseDTO> reviews = reviewService.getPublicReviewsByRppsId(rppsId, page, size);
         return ResponseEntity.ok(reviews);
     }
 

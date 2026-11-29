@@ -11,6 +11,7 @@ import com.lil.safetagv2reviewservice.entity.ReviewTag;
 import com.lil.safetagv2reviewservice.exception.ResourceNotFoundException;
 import com.lil.safetagv2reviewservice.mapper.ReviewMapper;
 import com.lil.safetagv2reviewservice.models.ReviewCreateDTO;
+import com.lil.safetagv2reviewservice.models.PublicReviewResponseDTO;
 import com.lil.safetagv2reviewservice.models.ReviewResponseDTO;
 import com.lil.safetagv2reviewservice.models.TagDTO;
 import com.lil.safetagv2reviewservice.models.UpdateReviewRequest;
@@ -120,6 +121,17 @@ public class ReviewService {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
         return reviewRepository.findByRppsIdAndStatus(rppsId, ReviewStatus.APPROVED, pageable);
+    }
+
+    public Page<PublicReviewResponseDTO> getPublicReviewsByRppsId(String rppsId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+
+        return reviewRepository.findByRppsIdAndStatus(rppsId, ReviewStatus.APPROVED, pageable)
+                .map(review -> new PublicReviewResponseDTO(
+                        review.id(),
+                        review.comment(),
+                        review.createdAt()
+                ));
     }
 
     public Review getReviewById(UUID id) {
