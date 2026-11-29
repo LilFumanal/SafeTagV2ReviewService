@@ -88,8 +88,11 @@ public class ReviewService {
         return reviewMapper.toResponseDTO(savedReview);
     }
 
+    @Transactional(readOnly = true)
     public List<ReviewResponseDTO> getReviewsByPractitioner(String rppsId) {
-        return reviewRepository.findByRppsId(rppsId);
+        return reviewRepository.findByRppsId(rppsId).stream()
+                .map(reviewMapper::toResponseDTO)
+                .toList();
     }
 
     public Map<TagCategory, Double> getPractitionerStats(String rppsId) {
@@ -117,20 +120,23 @@ public class ReviewService {
         return stats;
     }
 
+    @Transactional(readOnly = true)
     public Page<ReviewResponseDTO> getReviewsByRppsId(String rppsId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        return reviewRepository.findByRppsIdAndStatus(rppsId, ReviewStatus.APPROVED, pageable);
+        return reviewRepository.findByRppsIdAndStatus(rppsId, ReviewStatus.APPROVED, pageable)
+                .map(reviewMapper::toResponseDTO);
     }
 
+    @Transactional(readOnly = true)
     public Page<PublicReviewResponseDTO> getPublicReviewsByRppsId(String rppsId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
         return reviewRepository.findByRppsIdAndStatus(rppsId, ReviewStatus.APPROVED, pageable)
                 .map(review -> new PublicReviewResponseDTO(
-                        review.id(),
-                        review.comment(),
-                        review.createdAt()
+                        review.getId(),
+                        review.getComment(),
+                        review.getCreatedAt()
                 ));
     }
 
@@ -140,8 +146,11 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Avis introuvable pour l'ID : " + id));
     }
 
+    @Transactional(readOnly = true)
     public List<ReviewResponseDTO> getReviewsByUser(UUID userId) {
-        return reviewRepository.findByUserId(userId);
+        return reviewRepository.findByUserId(userId).stream()
+                .map(reviewMapper::toResponseDTO)
+                .toList();
     }
 
     @Transactional

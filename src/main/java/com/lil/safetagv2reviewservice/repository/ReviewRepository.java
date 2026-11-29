@@ -2,7 +2,6 @@ package com.lil.safetagv2reviewservice.repository;
 
 import com.lil.safetagv2reviewservice.domain.ReviewStatus;
 import com.lil.safetagv2reviewservice.entity.Review;
-import com.lil.safetagv2reviewservice.models.ReviewResponseDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,11 +15,11 @@ import java.util.UUID;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     // Spring génère automatiquement la requête SQL pour trouver les avis d'un praticien
-    List<ReviewResponseDTO> findByRppsId(String rppsId);
-    Page<ReviewResponseDTO> findByRppsId(String rppsId, Pageable pageable);
+    List<Review> findByRppsId(String rppsId);
+    Page<Review> findByRppsId(String rppsId, Pageable pageable);
     boolean existsByUserIdAndRppsId(UUID userId, String rppsId);
-    List<ReviewResponseDTO> findByUserId(UUID userId);
-    Page<ReviewResponseDTO> findByRppsIdAndStatus(String rppsId, ReviewStatus status, Pageable pageable);
+    List<Review> findByUserId(UUID userId);
+    Page<Review> findByRppsIdAndStatus(String rppsId, ReviewStatus status, Pageable pageable);
 
     Optional<Review> findById(UUID reviewId);
 //

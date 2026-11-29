@@ -189,18 +189,11 @@ class ReviewServiceTest {
     @Test
     void getPublicReviewsByRppsId_ShouldReturnApprovedReviewsWithoutUserDetails() {
         String rppsId = "12345678910";
-        ReviewResponseDTO review = new ReviewResponseDTO(
-                UUID.randomUUID(),
-                rppsId,
-                UUID.randomUUID(),
-                List.of(UUID.randomUUID()),
-                "Un commentaire approuvé",
-                false,
-                List.of(),
-                List.of(),
-                LocalDateTime.now(),
-                ReviewStatus.APPROVED
-        );
+        Review review = new Review();
+        review.setId(UUID.randomUUID());
+        review.setRppsId(rppsId);
+        review.setComment("Un commentaire approuvé");
+        review.setCreatedAt(LocalDateTime.now());
         when(reviewRepository.findByRppsIdAndStatus(
                 eq(rppsId),
                 eq(ReviewStatus.APPROVED),
@@ -211,8 +204,8 @@ class ReviewServiceTest {
 
         assertEquals(1, result.getTotalElements());
         PublicReviewResponseDTO publicReview = result.getContent().get(0);
-        assertEquals(review.id(), publicReview.id());
-        assertEquals(review.comment(), publicReview.comment());
+        assertEquals(review.getId(), publicReview.id());
+        assertEquals(review.getComment(), publicReview.comment());
         verify(reviewRepository).findByRppsIdAndStatus(
                 eq(rppsId),
                 eq(ReviewStatus.APPROVED),
