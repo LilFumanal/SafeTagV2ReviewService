@@ -1,6 +1,7 @@
 package com.lil.safetagv2reviewservice.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,17 +13,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     // Capture toutes les exceptions non gérées par défaut (Erreur 500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
+        log.error("Erreur inattendue lors du traitement de la requête.", ex);
         Map<String, Object> errorBody = new HashMap<>();
         errorBody.put("timestamp", LocalDateTime.now());
         errorBody.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         errorBody.put("error", "Erreur interne du serveur");
-        // En développement, on peut afficher le message réel, en prod on l'évite
-        errorBody.put("message", ex.getMessage());
+        errorBody.put("message", "Une erreur interne est survenue.");
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorBody);
     }
@@ -75,7 +77,7 @@ public class GlobalExceptionHandler {
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "Requête invalide");
-        body.put("message", ex.getMessage()); // Ex: "getReviewsByPractitioner.rppsId: Le numéro RPPS doit contenir..."
+        body.put("message", "Les paramètres de la requête sont invalides.");
 
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
@@ -85,7 +87,7 @@ public class GlobalExceptionHandler {
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.FORBIDDEN.value());
         body.put("error", "Accès refusé");
-        body.put("message", ex.getMessage());
+        body.put("message", "Cette action n'est pas autorisée.");
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }

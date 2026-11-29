@@ -1,36 +1,23 @@
 ### Créer un avis
 POST http://localhost:8082/api/v1/reviews
 Content-Type: application/json
-X-User-Id: 7bc0a0f1-10f9-49c0-9f82-5457e38abcd4
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjODcyNzgyOC02ZjM4LTRlZmUtODM0Yy0xMzYzZjc0ZTA3MGUiLCJyb2xlcyI6IlVTRVIiLCJlbWFpbCI6InRlc3Q0QHNhZmV0YWcuY29tIiwiaWF0IjoxNzkwMjU5MDY2LCJleHAiOjE3OTAyNjI2NjZ9.PkYWSIwAGjtRab8nk-Ydyo-e0XNDubuNqv2Ee8fV00A
+X-User-Id: c8727828-6f38-4efe-834c-1363f74e070e
 
 {
   "rppsId": "12345678899",
-  "userId": "7bc0a0f1-10f9-49c0-9f82-5457e38abcd4",
+  "userId": "c8727828-6f38-4efe-834c-1363f74e070e",
   "addressIds": ["123e4567-e89b-12d3-a456-426614174001"],
   "comment": "Test minimal"
 }
 
 ### Créer un avis 2
-POST http://localhost:8082/api/v1/reviews
+POST http://localhost:8085/api/v1/reviews
 Content-Type: application/json
-X-User-Id: 7bc0a0f1-10f9-49c0-9f82-5457e38abcd4
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjODcyNzgyOC02ZjM4LTRlZmUtODM0Yy0xMzYzZjc0ZTA3MGUiLCJyb2xlcyI6IlVTRVIiLCJlbWFpbCI6InRlc3Q0QHNhZmV0YWcuY29tIiwiaWF0IjoxNzkwMjU5MDY2LCJleHAiOjE3OTAyNjI2NjZ9.PkYWSIwAGjtRab8nk-Ydyo-e0XNDubuNqv2Ee8fV00A
+X-User-Id: c8727828-6f38-4efe-834c-1363f74e070e
 
-{
-  "rppsId": "12345678890",
-  "userId": "7bc0a0f1-10f9-49c0-9f82-5457e38abcd4",
-  "addressIds": ["123e4567-e89b-12d3-a456-426614174001"],
-  "comment": "bof, un con je vous jure",
-  "tags": [
-    {
-      "category": "HANDICAP",
-      "vote": "NEGATIVE"
-    },
-    {
-      "category": "GENRE",
-      "vote": "NEUTRAL"
-    }
-  ]
-}
+
 
 ### Créer un avis 3
 POST http://localhost:8082/api/v1/reviews

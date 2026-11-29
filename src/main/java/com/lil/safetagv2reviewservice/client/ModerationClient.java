@@ -1,6 +1,7 @@
 package com.lil.safetagv2reviewservice.client;
 
 import com.lil.safetagv2reviewservice.domain.ReviewStatus;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class ModerationClient {
 
     private final RestTemplate restTemplate = new RestTemplate();
@@ -51,7 +53,7 @@ public class ModerationClient {
         } catch (Exception e) {
             // On log l'erreur mais on ne bloque pas l'utilisateur
             // car le statut a déjà été changé en base locale
-            System.err.println("Erreur lors de la notification de modération : " + e.getMessage());
+            log.warn("Impossible de notifier le service de modération du signalement.");
         }
     }
 }
